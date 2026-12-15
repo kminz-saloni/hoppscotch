@@ -128,21 +128,33 @@ const urlFetchLogic =
 
       const res = await response
 
-      if (E.isRight(res)) {
-        const responsePayload = parseBodyAsJSONOrYAML<unknown>(res.right.body)
+      if (E.isLeft(res)) return res
 
-        if (O.isSome(responsePayload)) {
-          return E.right(JSON.stringify(responsePayload.value))
-        }
-      }
+      const { status, body } = res.right
+      if (status < 200 || status >= 300) return E.left(status)
 
-      // Return the actual error from the failed request
-      return E.left(E.isLeft(res) ? res.left : "REQUEST_FAILED")
+      const payload = parseBodyAsJSONOrYAML<unknown>(body)
+      return O.isSome(payload)
+        ? E.right(JSON.stringify(payload.value))
+        : E.left("INVALID_FORMAT")
     } catch (error) {
       // Return the caught error for proper CORS detection
       return E.left(error)
     }
   }
+
+const showImportError = (error: unknown) => {
+  // Custom sources such as Gists handle their own response parsing.
+  if (props.fetchLogic || error === "INVALID_FORMAT") {
+    toast.error(t("import.failed"))
+    return
+  }
+
+  const message = t("import.import_from_url_invalid_fetch")
+  toast.error(
+    typeof error === "number" ? `${message} (HTTP ${error})` : message
+  )
+}
 
 const retryWithProxy = async () => {
   isFetchingUrl.value = true
@@ -166,10 +178,10 @@ const retryWithProxy = async () => {
       showCorsError.value = false
       emit("importFromURL", res.right)
     } else {
-      toast.error(t("import.failed"))
+      showImportError(res.left)
     }
-  } catch (_error) {
-    toast.error(t("import.failed"))
+  } catch (error) {
+    showImportError(error)
   } finally {
     isFetchingUrl.value = false
   }
@@ -180,11 +192,16 @@ async function fetchUrlData() {
   const res = await urlFetchLogic(inputChooseGistToImportFrom.value)
 
   if (E.isLeft(res)) {
-    // @ts-expect-error Assuming error is of type Error
-    if (isCorsError(res.left?.error)) {
+    const failure = res.left
+    if (
+      failure &&
+      typeof failure === "object" &&
+      "error" in failure &&
+      isCorsError(failure.error)
+    ) {
       showCorsError.value = true
     } else {
-      toast.error(t("import.failed"))
+      showImportError(failure)
     }
     isFetchingUrl.value = false
     return
