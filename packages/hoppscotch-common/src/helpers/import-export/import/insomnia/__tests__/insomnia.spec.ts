@@ -97,3 +97,60 @@ describe("insomnia import templating", () => {
     expect(folderValues).toEqual({ f: "null", g: "false" })
   })
 })
+
+describe("Insomnia v4 workspace imports", () => {
+  it.each([null, "proj_scratchpad"])(
+    "imports a workspace with parentId %s and keeps its request hierarchy",
+    async (parentId) => {
+      const content = JSON.stringify({
+        _type: "export",
+        __export_format: 4,
+        resources: [
+          {
+            _type: "workspace",
+            _id: "wrk_scratchpad",
+            parentId,
+            name: "Scratch Pad",
+          },
+          {
+            _type: "request",
+            _id: "req_status",
+            parentId: "wrk_scratchpad",
+            name: "Status",
+            url: "https://example.com/status",
+          },
+          {
+            _type: "request_group",
+            _id: "fld_users",
+            parentId: "wrk_scratchpad",
+            name: "Users",
+          },
+          {
+            _type: "request",
+            _id: "req_list",
+            parentId: "fld_users",
+            name: "List users",
+            url: "https://example.com/users",
+          },
+        ],
+      })
+
+      const result = await hoppInsomniaImporter([content])()
+
+      expect(result).toMatchObject(
+        E.right([
+          {
+            name: "Scratch Pad",
+            requests: [{ endpoint: "https://example.com/status" }],
+            folders: [
+              {
+                name: "Users",
+                requests: [{ endpoint: "https://example.com/users" }],
+              },
+            ],
+          },
+        ])
+      )
+    }
+  )
+})

@@ -14,7 +14,7 @@ export type InsomniaPathParameter = {
 }
 
 export type InsomniaFolderResource = ImportRequest & {
-  _type: "request_group"
+  _type: "request_group" | "workspace"
   description?: string
   meta?: InsomniaMetaV5
 }

@@ -66,11 +66,12 @@ const getFoldersIn = (
 ) =>
   pipe(
     resources,
-    A.filter(
-      (x): x is InsomniaFolderResource =>
-        (x._type === "request_group" || x._type === "workspace") &&
-        x.parentId === (folder?._id ?? null)
-    )
+    A.filter((x): x is InsomniaFolderResource => {
+      // Insomnia's "Export All Data" keeps the project ID on workspace roots.
+      if (x._type === "workspace") return folder === null
+
+      return x._type === "request_group" && x.parentId === (folder?._id ?? null)
+    })
   )
 
 const getRequestsIn = (
