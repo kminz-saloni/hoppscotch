@@ -24,9 +24,12 @@ import {
   DescriptionDefinition,
   Item,
   ItemGroup,
+  ItemGroupDefinition,
   Collection as PMCollection,
   QueryParam,
   RequestAuthDefinition,
+  RequestDefinition,
+  Url,
   Variable,
   VariableDefinition,
   VariableList,
@@ -82,12 +85,43 @@ const PMRawLanguageOptionsToContentTypeMap: Record<
 const isPMItemGroup = (x: unknown): x is ItemGroup<Item> =>
   ItemGroup.isItemGroup(x)
 
+// The SDK parses string URLs but ignores raw on URL objects. Recover the
+// missing parts before construction, keeping explicit query and variable metadata.
+const restoreRawURL = (request?: RequestDefinition) => {
+  if (!request) return
+  const { url } = request
+  if (
+    url &&
+    typeof url === "object" &&
+    url.host === undefined &&
+    url.path === undefined &&
+    "raw" in url &&
+    typeof url.raw === "string"
+  ) {
+    request.url = { ...Url.parse(url.raw), ...url }
+  }
+}
+
+const restoreRawURLs = (group: ItemGroupDefinition) => {
+  if (!Array.isArray(group.item)) return
+  for (const item of group.item) {
+    if (!item || typeof item !== "object") continue
+    if ("item" in item) restoreRawURLs(item)
+    if ("request" in item) restoreRawURL(item.request)
+    if ("response" in item && Array.isArray(item.response)) {
+      for (const response of item.response)
+        restoreRawURL(response?.originalRequest)
+    }
+  }
+}
+
 const readPMCollection = (def: string) =>
   pipe(
     def,
     safeParseJSON,
     O.chain((data) =>
       O.tryCatch(() => {
+        restoreRawURLs(data)
         return new PMCollection(data)
       })
     )
