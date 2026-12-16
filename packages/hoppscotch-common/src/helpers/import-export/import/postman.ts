@@ -86,6 +86,11 @@ const readPMCollection = (def: string) =>
   pipe(
     def,
     safeParseJSON,
+    // The SDK accepts unrelated JSON as an empty collection. Check the Postman
+    // structure before construction, while allowing an empty item array.
+    O.filter(
+      (data) => typeof data?.info?.name === "string" && Array.isArray(data.item)
+    ),
     O.chain((data) =>
       O.tryCatch(() => {
         return new PMCollection(data)
