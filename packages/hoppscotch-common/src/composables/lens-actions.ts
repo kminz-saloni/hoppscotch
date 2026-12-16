@@ -1,4 +1,8 @@
-import { HoppRESTResponse } from "@helpers/types/HoppRESTResponse"
+import {
+  HoppRESTResponse,
+  HoppRESTResponseHeader,
+} from "@helpers/types/HoppRESTResponse"
+import { decodeResponseBody } from "@helpers/utils/contenttypes"
 import { copyToClipboard } from "@helpers/utils/clipboard"
 import { refAutoReset } from "@vueuse/core"
 import { computed, ComputedRef, ref, Ref, watch } from "vue"
@@ -173,17 +177,23 @@ export function useResponseBody(
       )
         return ""
     }
-    return getResponseBodyText(response.body)
+    return getResponseBodyText(response.body, response.headers)
   })
   return {
     responseBodyText,
   }
 }
 
-export function getResponseBodyText(body: ArrayBuffer | string): string {
+export function getResponseBodyText(
+  body: ArrayBuffer | string,
+  headers: HoppRESTResponseHeader[] = []
+): string {
   if (typeof body === "string") return body
 
-  const res = new TextDecoder("utf-8").decode(body)
+  const contentType = headers.find(
+    (header) => header.key.toLowerCase() === "content-type"
+  )?.value
+  const res = decodeResponseBody(body, contentType)
   // HACK: Temporary trailing null character issue from the extension fix
   return res.replace(/\0+$/, "")
 }

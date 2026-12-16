@@ -187,12 +187,12 @@ const response = computed(() => {
     if (doc.type === "request") {
       const res = doc.response
       if (res?.type === "success" || res?.type === "fail") {
-        response = getResponseBodyText(res.body)
+        response = getResponseBodyText(res.body, res.headers)
       }
     } else if (doc.type === "test-runner") {
       const res = doc.request?.response
       if (res?.type === "success" || res?.type === "fail") {
-        response = getResponseBodyText(res.body)
+        response = getResponseBodyText(res.body, res.headers)
       }
     } else {
       const res = doc.response.body

@@ -56,3 +56,26 @@ export const segmentedContentTypes: SegmentedContentType[] = [
 export function isJSONContentType(contentType: string) {
   return /\bjson\b/i.test(contentType)
 }
+
+// Some legacy APIs send JSON in a non-UTF-8 encoding. Leave the original
+// bytes intact so downloading the response still returns the wire payload.
+export function decodeResponseBody(body: ArrayBuffer, contentType?: string) {
+  if (contentType && isJSONContentType(contentType.split(";", 1)[0])) {
+    // Match whole parameters so a semicolon inside a quoted profile isn't a delimiter.
+    const parameters = contentType.matchAll(
+      /;\s*([^;=\s]+)\s*=\s*(?:"([^"]*)"|([^";\s]+))/g
+    )
+    for (const [, name, quoted, token] of parameters) {
+      if (name.toLowerCase() !== "charset") continue
+
+      try {
+        return new TextDecoder(quoted ?? token).decode(body)
+      } catch {
+        // Unknown encoding label: fall back to the default JSON encoding.
+        break
+      }
+    }
+  }
+
+  return new TextDecoder().decode(body)
+}

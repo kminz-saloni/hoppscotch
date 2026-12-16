@@ -75,7 +75,7 @@ import {
   frozenInitialValueForWire,
 } from "./utils/scriptEnvWriteback"
 import { transformInheritedCollectionVariablesToAggregateEnv } from "./utils/inheritedCollectionVarTransformer"
-import { isJSONContentType } from "./utils/contenttypes"
+import { decodeResponseBody, isJSONContentType } from "./utils/contenttypes"
 import { applyScriptRequestUpdates } from "./experimental-sandbox-integration"
 
 const secretEnvironmentService = getService(SecretEnvironmentService)
@@ -187,9 +187,10 @@ export const getTestableBody = (
     (h: HoppRESTHeader) => h.key.toLowerCase() === "content-type"
   )
 
-  const rawBody = new TextDecoder("utf-8")
-    .decode(res.body)
-    .replaceAll("\x00", "")
+  const rawBody = decodeResponseBody(
+    res.body,
+    contentTypeHeader?.value
+  ).replaceAll("\x00", "")
 
   const x = pipe(
     // This pipeline just decides whether JSON parses or not
