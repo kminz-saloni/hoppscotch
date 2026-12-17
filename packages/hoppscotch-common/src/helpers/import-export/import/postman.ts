@@ -2,6 +2,7 @@ import {
   FormDataKeyValue,
   HoppCollection,
   HoppRESTAuth,
+  HoppRESTAuthOAuth2,
   HoppRESTHeader,
   HoppRESTParam,
   HoppRESTReqBody,
@@ -274,6 +275,76 @@ type PMRequestAuthDef<
 const getVariableValue = (defs: VariableDefinition[], key: string) =>
   defs.find((param) => param.key === key)?.value as string | undefined
 
+const getOAuth2GrantTypeInfo = (
+  params: VariableDefinition[]
+): HoppRESTAuthOAuth2["grantTypeInfo"] => {
+  const field = (key: string) =>
+    replacePMVarTemplating(getVariableValue(params, key))
+  const grantType = field("grant_type")
+  const common = {
+    clientID: field("clientId"),
+    scopes: field("scope"),
+    token: field("accessToken"),
+    refreshRequestParams: [],
+  }
+
+  if (grantType === "implicit") {
+    return {
+      ...common,
+      grantType: "IMPLICIT",
+      authEndpoint: field("authUrl"),
+      authRequestParams: [],
+    }
+  }
+
+  const tokenFields = {
+    ...common,
+    clientSecret: field("clientSecret"),
+    tokenRequestParams: [],
+  }
+  const tokenEndpoint = field("accessTokenUrl")
+
+  if (grantType === "client_credentials") {
+    return {
+      ...tokenFields,
+      grantType: "CLIENT_CREDENTIALS",
+      authEndpoint: tokenEndpoint,
+      clientAuthentication:
+        field("client_authentication") === "body"
+          ? "IN_BODY"
+          : "AS_BASIC_AUTH_HEADERS",
+    }
+  }
+
+  if (grantType === "password_credentials") {
+    return {
+      ...tokenFields,
+      grantType: "PASSWORD",
+      authEndpoint: tokenEndpoint,
+      username: field("username"),
+      password: field("password"),
+    }
+  }
+
+  // Older collections can signal PKCE separately from the grant type.
+  const isPKCE =
+    grantType === "authorization_code_with_pkce" || field("usePkce") === "true"
+  return {
+    ...tokenFields,
+    grantType: "AUTHORIZATION_CODE",
+    authEndpoint: field("authUrl"),
+    tokenEndpoint,
+    authRequestParams: [],
+    isPKCE,
+    ...(isPKCE
+      ? {
+          codeVerifierMethod:
+            field("challengeAlgorithm") === "plain" ? "plain" : "S256",
+        }
+      : {}),
+  }
+}
+
 const getHoppReqAuth = (
   hoppAuth: Item["request"]["auth"] | null
 ): HoppRESTAuth => {
@@ -318,64 +389,10 @@ const getHoppReqAuth = (
       ),
     }
   } else if (auth.type === "oauth2") {
-    const accessTokenURL = replacePMVarTemplating(
-      getVariableValue(auth.oauth2, "accessTokenUrl") ?? ""
-    )
-    const authURL = replacePMVarTemplating(
-      getVariableValue(auth.oauth2, "authUrl") ?? ""
-    )
-    const clientId = replacePMVarTemplating(
-      getVariableValue(auth.oauth2, "clientId") ?? ""
-    )
-    const scope = replacePMVarTemplating(
-      getVariableValue(auth.oauth2, "scope") ?? ""
-    )
-    const token = replacePMVarTemplating(
-      getVariableValue(auth.oauth2, "accessToken") ?? ""
-    )
-    const clientSecret = replacePMVarTemplating(
-      getVariableValue(auth.oauth2, "clientSecret") ?? ""
-    )
-
-    // Check for PKCE settings
-    const usePkce = getVariableValue(auth.oauth2, "usePkce")
-    const isPKCE = usePkce === "true"
-
-    // Get challenge algorithm, default to S256 if PKCE is enabled but no algorithm specified
-    const challengeAlgorithm = getVariableValue(
-      auth.oauth2,
-      "challengeAlgorithm"
-    )
-    let codeVerifierMethod: "plain" | "S256" | undefined
-
-    if (isPKCE) {
-      // Postman uses "SHA-256" or "plain" - normalize to our format
-      // Default to S256 for any value other than "plain"
-      if (challengeAlgorithm === "plain") {
-        codeVerifierMethod = "plain"
-      } else {
-        // Covers "S256", "SHA-256", undefined, and any other value
-        codeVerifierMethod = "S256"
-      }
-    }
-
     return {
       authType: "oauth-2",
       authActive: true,
-      grantTypeInfo: {
-        grantType: "AUTHORIZATION_CODE",
-        authEndpoint: authURL,
-        clientID: clientId,
-        scopes: scope,
-        token: token,
-        tokenEndpoint: accessTokenURL,
-        clientSecret: clientSecret,
-        isPKCE: isPKCE,
-        ...(codeVerifierMethod ? { codeVerifierMethod } : {}),
-        authRequestParams: [],
-        tokenRequestParams: [],
-        refreshRequestParams: [],
-      },
+      grantTypeInfo: getOAuth2GrantTypeInfo(auth.oauth2),
       addTo: "HEADERS",
     }
   }
