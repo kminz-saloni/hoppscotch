@@ -1,5 +1,6 @@
 import { TestContainer } from "dioc/testing"
 import { describe, expect, it, vi } from "vitest"
+import { applySetting, settingsStore, toggleSetting } from "~/newstore/settings"
 import { EnvironmentMenuService } from "../environment.menu"
 import { ContextMenuService } from "../.."
 
@@ -46,6 +47,25 @@ describe("EnvironmentMenuService", () => {
       expect(result.results).toContainEqual(
         expect.objectContaining({ id: "environment" })
       )
+    })
+
+    it("respects the selection preference without re-registering the menu", () => {
+      const container = new TestContainer()
+      const menus = container.bind(ContextMenuService)
+      container.bind(EnvironmentMenuService)
+      const original = settingsStore.value.SHOW_SET_AS_VARIABLE
+
+      try {
+        applySetting("SHOW_SET_AS_VARIABLE", false)
+        expect(menus.getMenuFor("some-text")).toEqual([])
+
+        toggleSetting("SHOW_SET_AS_VARIABLE")
+        expect(menus.getMenuFor("some-text")).toContainEqual(
+          expect.objectContaining({ id: "environment" })
+        )
+      } finally {
+        applySetting("SHOW_SET_AS_VARIABLE", original)
+      }
     })
 
     it("should invoke the add environment modal", () => {

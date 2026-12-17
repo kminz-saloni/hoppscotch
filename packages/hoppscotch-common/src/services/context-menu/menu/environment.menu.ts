@@ -9,11 +9,11 @@ import { markRaw, ref } from "vue"
 import { invokeAction } from "~/helpers/actions"
 import IconPlusCircle from "~icons/lucide/plus-circle"
 import { getI18n } from "~/modules/i18n"
+import { settingsStore } from "~/newstore/settings"
 
 /**
  * This menu returns a single result that allows the user
  * to add the selected text as an environment variable
- * This menus is shown on all text selections
  */
 export class EnvironmentMenuService extends Service implements ContextMenu {
   public static readonly ID = "ENVIRONMENT_CONTEXT_MENU_SERVICE"
@@ -29,6 +29,8 @@ export class EnvironmentMenuService extends Service implements ContextMenu {
   }
 
   getMenuFor(text: Readonly<string>): ContextMenuState {
+    if (!settingsStore.value.SHOW_SET_AS_VARIABLE) return { results: [] }
+
     const results = ref<ContextMenuResult[]>([])
     results.value = [
       {

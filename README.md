@@ -209,6 +209,7 @@ Help us to translate Hoppscotch. Please read [`TRANSLATIONS`](TRANSLATIONS.md) f
 🌱 **Environments:** Environment variables allow you to store and reuse values in your requests and scripts.
 
 - Unlimited environments and variables
+- To hide the variable shortcut, turn off **Show “Set as variable” when selecting text** in [Settings](https://hoppscotch.io/settings) under **General → Experiments**. URL and parameter actions remain available.
 - Initialize through the pre-request script
 - Export as / import from GitHub gist
 

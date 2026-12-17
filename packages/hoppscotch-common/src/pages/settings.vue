@@ -71,6 +71,14 @@
                   {{ t("settings.sidebar_on_left") }}
                 </HoppSmartToggle>
               </div>
+              <div class="flex items-center">
+                <HoppSmartToggle
+                  :on="SHOW_SET_AS_VARIABLE"
+                  @change="toggleSetting('SHOW_SET_AS_VARIABLE')"
+                >
+                  {{ t("settings.show_set_as_variable") }}
+                </HoppSmartToggle>
+              </div>
               <div v-if="hasAIExperimentsSupport" class="flex items-center">
                 <HoppSmartToggle
                   :on="ENABLE_AI_EXPERIMENTS"
@@ -330,6 +338,7 @@ const ACCENT_COLOR = useSetting("THEME_COLOR")
 const TELEMETRY_ENABLED = useSetting("TELEMETRY_ENABLED")
 const EXPAND_NAVIGATION = useSetting("EXPAND_NAVIGATION")
 const SIDEBAR_ON_LEFT = useSetting("SIDEBAR_ON_LEFT")
+const SHOW_SET_AS_VARIABLE = useSetting("SHOW_SET_AS_VARIABLE")
 const ENABLE_AI_EXPERIMENTS = useSetting("ENABLE_AI_EXPERIMENTS")
 const AI_REQUEST_NAMING_STYLE = useSetting("AI_REQUEST_NAMING_STYLE")
 const CUSTOM_NAMING_STYLE = useSetting("CUSTOM_NAMING_STYLE")

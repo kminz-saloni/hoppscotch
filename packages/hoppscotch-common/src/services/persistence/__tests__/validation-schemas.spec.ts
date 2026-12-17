@@ -1,7 +1,34 @@
 import { GQL_REQ_SCHEMA_VERSION } from "@hoppscotch/data"
 import { describe, expect, it } from "vitest"
 
-import { WORKSPACE_TABS_STATE_SCHEMA } from "../validation-schemas"
+import {
+  getDefaultSettings,
+  performSettingsDataMigrations,
+} from "~/newstore/settings"
+import {
+  SETTINGS_SCHEMA,
+  WORKSPACE_TABS_STATE_SCHEMA,
+} from "../validation-schemas"
+
+describe("SETTINGS_SCHEMA", () => {
+  it("defaults the selection action on for older settings and preserves an opt-out", () => {
+    const { SHOW_SET_AS_VARIABLE, ...legacy } = getDefaultSettings()
+    expect(SHOW_SET_AS_VARIABLE).toBe(true)
+
+    const migrated = performSettingsDataMigrations(
+      SETTINGS_SCHEMA.parse(legacy)
+    )
+    expect(migrated.SHOW_SET_AS_VARIABLE).toBe(true)
+
+    const saved = SETTINGS_SCHEMA.parse({
+      ...legacy,
+      SHOW_SET_AS_VARIABLE: false,
+    })
+    expect(performSettingsDataMigrations(saved).SHOW_SET_AS_VARIABLE).toBe(
+      false
+    )
+  })
+})
 
 const originalRequest = {
   v: "1",

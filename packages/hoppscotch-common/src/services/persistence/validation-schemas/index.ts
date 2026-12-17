@@ -52,6 +52,7 @@ const SettingsDefSchema = z.object({
   EXPAND_NAVIGATION: z.boolean(),
   SIDEBAR: z.boolean(),
   SIDEBAR_ON_LEFT: z.boolean(),
+  SHOW_SET_AS_VARIABLE: z.optional(z.boolean()),
   COLUMN_LAYOUT: z.boolean(),
 
   WRAP_LINES: z.optional(

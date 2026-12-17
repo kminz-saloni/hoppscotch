@@ -1381,6 +1381,7 @@
     "reset_default": "Use Default Proxy",
     "short_codes": "Short codes",
     "short_codes_description": "Short codes which were created by you.",
+    "show_set_as_variable": "Show “Set as variable” when selecting text",
     "sidebar_on_left": "Sidebar on left",
     "ai_experiments": "AI Experiments",
     "ai_request_naming_style": "Request Naming Style",
