@@ -227,12 +227,31 @@ const getHoppResponseBody = (
 const getHoppResponses = (
   responses: Item["responses"]
 ): HoppRESTRequestResponses => {
+  const examples = responses.all()
+  if (examples.length === 0) return {}
+
+  // Reserve names like "Success (2)" even when they appear after a duplicate.
+  const originalNames = new Set(examples.map(({ name }) => name))
+  const nextSuffix = new Map<string, number>()
+
+  const getExampleName = (name: string) => {
+    if (!name) return name
+
+    let suffix = nextSuffix.get(name) ?? 1
+    while (suffix > 1 && originalNames.has(`${name} (${suffix})`)) {
+      suffix++
+    }
+    nextSuffix.set(name, suffix + 1)
+    return suffix === 1 ? name : `${name} (${suffix})`
+  }
+
   return Object.fromEntries(
     pipe(
-      responses.all(),
+      examples,
       A.map((response) => {
+        const name = getExampleName(response.name)
         const res = {
-          name: response.name,
+          name,
           status: response.status,
           body: getHoppResponseBody(response.body),
           headers: getHoppReqHeaders(response.headers),
@@ -248,7 +267,7 @@ const getHoppResponses = (
               response.originalRequest?.headers ?? null
             ),
             method: response.originalRequest?.method ?? "",
-            name: response.originalRequest?.name ?? response.name,
+            name: response.originalRequest?.name ?? name,
             params: getHoppReqParams(
               response.originalRequest?.url.query ?? null
             ),
@@ -257,7 +276,7 @@ const getHoppResponses = (
             ),
           }),
         }
-        return [response.name, res]
+        return [name, res]
       })
     )
   )

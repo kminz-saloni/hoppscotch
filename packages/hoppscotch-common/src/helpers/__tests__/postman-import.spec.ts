@@ -57,4 +57,53 @@ describe("Postman importer", () => {
       ])
     )
   })
+
+  it.each([
+    {
+      names: ["Success", "Success"],
+      expected: ["Success", "Success (2)"],
+    },
+    {
+      names: ["Success", "Success", "Success (2)", "Success"],
+      expected: ["Success", "Success (3)", "Success (2)", "Success (4)"],
+    },
+  ])(
+    "keeps all examples named $names without overwriting any",
+    async ({ names, expected }) => {
+      const request = { method: "GET", url: "https://example.com/items" }
+      const collection = {
+        info: { name: "Saved examples" },
+        item: [
+          {
+            name: "List items",
+            request,
+            response: names.map((name, index) => ({
+              name,
+              originalRequest: {
+                ...request,
+                url: request.url + "?page=" + index,
+              },
+              code: 200,
+              status: "OK",
+              body: JSON.stringify({ page: index }),
+            })),
+          },
+        ],
+      }
+
+      const result = await hoppPostmanImporter([JSON.stringify(collection)])()
+      if (E.isLeft(result))
+        throw new Error("Expected Postman import to succeed")
+
+      const responses = result.right[0].requests[0].responses
+      expect(Object.keys(responses)).toEqual(expected)
+      expected.forEach((name, index) => {
+        expect(responses[name]).toMatchObject({
+          name,
+          body: JSON.stringify({ page: index }),
+          originalRequest: { params: [{ key: "page", value: String(index) }] },
+        })
+      })
+    }
+  )
 })
