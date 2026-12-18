@@ -203,6 +203,7 @@ Help us to translate Hoppscotch. Please read [`TRANSLATIONS`](TRANSLATIONS.md) f
 - Check the status code as an integer
 - Filter response headers
 - Parse the response data
+  - In the web and desktop apps, JSON integers outside the JavaScript safe integer range are exposed to post-request scripts as strings so IDs retain every digit.
 - Set environment variables
 - Write JavaScript code
 

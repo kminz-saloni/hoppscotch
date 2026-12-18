@@ -75,7 +75,7 @@ import {
   frozenInitialValueForWire,
 } from "./utils/scriptEnvWriteback"
 import { transformInheritedCollectionVariablesToAggregateEnv } from "./utils/inheritedCollectionVarTransformer"
-import { isJSONContentType } from "./utils/contenttypes"
+import { parseTestableBody } from "./utils/testableBody"
 import { applyScriptRequestUpdates } from "./experimental-sandbox-integration"
 
 const secretEnvironmentService = getService(SecretEnvironmentService)
@@ -191,20 +191,7 @@ export const getTestableBody = (
     .decode(res.body)
     .replaceAll("\x00", "")
 
-  const x = pipe(
-    // This pipeline just decides whether JSON parses or not
-    contentTypeHeader && isJSONContentType(contentTypeHeader.value)
-      ? O.of(rawBody)
-      : O.none,
-
-    // Try parsing, if failed, go to the fail option
-    O.chain((body) => O.tryCatch(() => JSON.parse(body))),
-
-    // If JSON, return that (get), else return just the body string (else)
-    O.getOrElse<any | string>(() => rawBody)
-  )
-
-  return x
+  return parseTestableBody(rawBody, contentTypeHeader?.value)
 }
 
 /**
