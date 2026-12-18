@@ -57,4 +57,37 @@ describe("Postman importer", () => {
       ])
     )
   })
+
+  it("keeps Postman path variables editable without replacing literal values", async () => {
+    const request = {
+      method: "GET",
+      url: {
+        protocol: "http",
+        host: ["localhost"],
+        port: "9099",
+        path: ["users", ":userId", "orders", ":orderId", "42", ":orderId.json"],
+        variable: [
+          { key: "userId", value: "5" },
+          { key: "orderId", value: "42" },
+        ],
+        query: [{ key: "page", value: "42" }],
+      },
+    }
+    const collection = {
+      info: { name: "Path variables" },
+      item: [{ name: "Get order", request }],
+    }
+    const result = await hoppPostmanImporter([JSON.stringify(collection)])()
+    if (E.isLeft(result)) throw new Error("Expected Postman import to succeed")
+
+    expect(result.right[0].requests[0]).toMatchObject({
+      endpoint:
+        "http://localhost:9099/users/<<userId>>/orders/<<orderId>>/42/<<orderId>>.json",
+      requestVariables: [
+        { key: "userId", value: "5", active: true },
+        { key: "orderId", value: "42", active: true },
+      ],
+      params: [{ key: "page", value: "42" }],
+    })
+  })
 })

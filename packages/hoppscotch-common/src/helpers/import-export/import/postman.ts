@@ -27,6 +27,7 @@ import {
   Collection as PMCollection,
   QueryParam,
   RequestAuthDefinition,
+  Url,
   Variable,
   VariableDefinition,
   VariableList,
@@ -505,8 +506,21 @@ const getHoppReqBody = ({
 
 const getHoppReqURL = (url: Item["request"]["url"] | null): string => {
   if (!url) return ""
+
+  // Let the SDK resolve path segments (including suffixes like :id.json)
+  // against placeholders without changing the original request variables.
+  const endpoint = url.variables.count()
+    ? new Url({
+        ...url.toJSON(),
+        variable: url.variables.all().map(({ key }) => ({
+          key,
+          value: `<<${key}>>`,
+        })),
+      })
+    : url
+
   return pipe(
-    url.toString(false),
+    endpoint.toString(false),
     S.replace(/\?.+/g, ""),
     replacePMVarTemplating
   )
