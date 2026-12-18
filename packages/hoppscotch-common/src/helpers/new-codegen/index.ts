@@ -1,4 +1,7 @@
-import { HTTPSnippet } from "@hoppscotch/httpsnippet"
+import {
+  HTTPSnippet,
+  type Request as SnippetRequest,
+} from "@hoppscotch/httpsnippet"
 import { HoppRESTRequest } from "@hoppscotch/data"
 import * as O from "fp-ts/Option"
 import * as E from "fp-ts/Either"
@@ -198,6 +201,25 @@ export type CodegenName = (typeof CodegenDefinitions)[number]["name"]
  */
 export type CodegenLang = (typeof CodegenDefinitions)[number]["lang"]
 
+const getShellCurlURL = (endpoint: string, request: SnippetRequest) => {
+  // The browser URL parser treats page[size] as a nested object. Keep keys
+  // literal and let inline values override matching HAR parameters.
+  const inline = new URLSearchParams(endpoint.match(/^[^?#]*(\?[^#]*)/)?.[1])
+  const params = new URLSearchParams()
+  for (const { name, value } of request.queryString) {
+    if (!inline.has(name)) params.append(name, value)
+  }
+  inline.forEach((value, name) => params.append(name, value))
+
+  // HTTPSnippet's base URL still includes the fragment.
+  const [base] = request.url.split("#", 1)
+  const search = params.toString()
+  const url = `${base}${search ? `?${search}` : ""}${request.uriObj.hash ?? ""}`
+
+  // Decoding the entire URL would expose brackets to cURL's range expansion.
+  return url.replace(/%3C%3C([\w.-]+)%3E%3E/gi, "<<$1>>")
+}
+
 /**
  * Generates Source Code for the given codgen
  * @param codegen The codegen to apply
@@ -213,12 +235,19 @@ export const generateCode = (
 
   return pipe(
     E.tryCatch(
-      () =>
-        new HTTPSnippet({
-          ...buildHarRequest(req),
-        }).convert(codegenInfo.lang, codegenInfo.mode, {
+      () => {
+        const snippet = new HTTPSnippet(buildHarRequest(req))
+
+        if (codegen === "shell-curl") {
+          for (const request of snippet.requests) {
+            request.fullUrl = getShellCurlURL(req.endpoint, request)
+          }
+        }
+
+        return snippet.convert(codegenInfo.lang, codegenInfo.mode, {
           indent: "  ",
-        }),
+        })
+      },
       (e) => {
         console.error(e)
         return e
