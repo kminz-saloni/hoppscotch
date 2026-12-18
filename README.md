@@ -97,6 +97,8 @@ _Customized themes are synced with your cloud/local session._
 
 🌩 **Socket.IO:** Send and Receive data with the SocketIO server.
 
+After connecting, open **Heartbeat**, set the interval in seconds and the text payload, then select **Start**. This sends an application-level `heartbeat` event after each interval until you stop it or disconnect. Socket.IO's built-in ping/pong stays unchanged.
+
 🦟 **MQTT:** Subscribe and Publish to topics of an MQTT Broker.
 
 🔮 **GraphQL:** GraphQL is a query language for APIs and a runtime for fulfilling those queries with your existing data.

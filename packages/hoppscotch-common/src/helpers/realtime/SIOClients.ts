@@ -13,10 +13,12 @@ type Options = {
 type PossibleEvent =
   "connect" | "connect_error" | "reconnect_error" | "error" | "disconnect" | "*"
 
+type EmitArgs = [event: string, data: any, cb?: (data: any) => void]
+
 export interface SIOClient {
   connect(url: string, opts?: Options): void
   on(event: PossibleEvent, cb: (data: any) => void): void
-  emit(event: string, data: any, cb: (data: any) => void): void
+  emit(...args: EmitArgs): void
   close(): void
 }
 
@@ -34,8 +36,8 @@ export class SIOClientV4 implements SIOClient {
     } else this.client?.on(event, cb)
   }
 
-  emit(event: string, data: any, cb: (data: any) => void): void {
-    this.client?.emit(event, data, cb)
+  emit(...args: EmitArgs): void {
+    this.client?.emit(...args)
   }
 
   close(): void {
@@ -57,8 +59,8 @@ export class SIOClientV3 implements SIOClient {
     } else this.client?.on(event, cb)
   }
 
-  emit(event: string, data: any, cb: (data: any) => void): void {
-    this.client?.emit(event, data, cb)
+  emit(...args: EmitArgs): void {
+    this.client?.emit(...args)
   }
 
   close(): void {
@@ -77,8 +79,8 @@ export class SIOClientV2 implements SIOClient {
     this.client?.on(event, cb)
   }
 
-  emit(event: string, data: any, cb: (data: any) => void): void {
-    this.client?.emit(event, data, cb)
+  emit(...args: EmitArgs): void {
+    this.client?.emit(...args)
   }
 
   close(): void {

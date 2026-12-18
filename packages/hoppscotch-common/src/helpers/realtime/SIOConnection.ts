@@ -131,6 +131,18 @@ export class SIOConnection {
     })
   }
 
+  sendHeartbeat(payload: string) {
+    if (this.connectionState$.value !== "CONNECTED" || !this.socket) return
+
+    // An unanswered ack callback would accumulate on every tick.
+    this.socket.emit("heartbeat", payload)
+    this.addEvent({
+      type: "MESSAGE_SENT",
+      time: Date.now(),
+      message: { eventName: "heartbeat", value: payload },
+    })
+  }
+
   sendMessage(event: { message: string; eventName: string }) {
     if (this.connectionState$.value === "DISCONNECTED") return
     const { message, eventName } = event

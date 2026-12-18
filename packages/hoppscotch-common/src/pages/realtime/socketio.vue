@@ -238,6 +238,16 @@
             </div>
           </div>
         </HoppSmartTab>
+        <HoppSmartTab
+          id="heartbeat"
+          :label="t('socketio.heartbeat')"
+          render-inactive-tabs
+        >
+          <SocketIOHeartbeat
+            :is-connected="connectionState === 'CONNECTED'"
+            @heartbeat="socket.sendHeartbeat($event)"
+          />
+        </HoppSmartTab>
       </HoppSmartTabs>
     </template>
     <template #secondary>
@@ -260,6 +270,7 @@ import IconTrash2 from "~icons/lucide/trash-2"
 import IconExternalLink from "~icons/lucide/external-link"
 
 import { debounce } from "lodash-es"
+import SocketIOHeartbeat from "~/components/realtime/SocketIOHeartbeat.vue"
 import {
   SIOConnection,
   SIOError,
@@ -294,7 +305,7 @@ const colorMode = useColorMode()
 const toast = useToast()
 const { subscribeToStream } = useStreamSubscriber()
 
-type SIOTab = "communication" | "protocols"
+type SIOTab = "communication" | "protocols" | "heartbeat"
 const selectedTab = ref<SIOTab>("communication")
 
 const SIOVersions = Object.keys(SOCKET_CLIENTS)

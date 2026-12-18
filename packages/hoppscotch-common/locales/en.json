@@ -1580,6 +1580,10 @@
     "connection_not_authorized": "This SocketIO connection does not use any authentication.",
     "event_name": "Event/Topic Name",
     "events": "Events",
+    "heartbeat": "Heartbeat",
+    "heartbeat_description": "Send a heartbeat event with a text payload at regular intervals while connected.",
+    "heartbeat_interval": "Interval (seconds)",
+    "heartbeat_interval_error": "Enter a whole number of seconds between 1 and {max}.",
     "log": "Log",
     "url": "URL"
   },
