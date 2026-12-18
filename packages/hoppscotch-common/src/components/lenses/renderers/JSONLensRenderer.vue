@@ -21,7 +21,7 @@
           v-tippy="{ theme: 'tooltip' }"
           :title="t('action.filter')"
           :icon="IconFilter"
-          :class="{ '!text-accent': toggleFilter }"
+          :class="{ '!text-accent': filterVisible }"
           @click.prevent="toggleFilterState"
         />
         <HoppButtonSecondary
@@ -100,7 +100,7 @@
       </div>
     </div>
     <div
-      v-if="toggleFilter"
+      v-if="filterVisible"
       class="sticky top-lowerTertiaryStickyFold z-10 flex flex-shrink-0 overflow-x-auto border-b border-dividerLight bg-primary"
     >
       <div
@@ -109,8 +109,8 @@
         <span class="inline-flex flex-1 items-center px-4">
           <icon-lucide-search class="h-4 w-4 text-secondaryLight" />
           <input
+            ref="filterInput"
             v-model="filterQueryText"
-            v-focus
             class="input !border-0 !px-2"
             :placeholder="`${t('response.filter_response_body')}`"
             type="text"
@@ -271,7 +271,8 @@ import * as LJSON from "lossless-json"
 import * as O from "fp-ts/Option"
 import * as E from "fp-ts/Either"
 import { pipe } from "fp-ts/function"
-import { computed, ref, reactive } from "vue"
+import { computed, ref, reactive, watch } from "vue"
+import { useJSONResponseFilter } from "@composables/json-response-filter"
 import { computedAsync, refDebounced } from "@vueuse/core"
 import { useCodemirror } from "@composables/codemirror"
 import { HoppRESTResponse } from "~/helpers/types/HoppRESTResponse"
@@ -349,8 +350,9 @@ const isHttpResponse = computed(() => {
   )
 })
 
-const toggleFilter = ref(false)
-const filterQueryText = ref("")
+const { filterVisible, filterQueryText, toggleFilterState } =
+  useJSONResponseFilter()
+const filterInput = ref<HTMLInputElement | null>(null)
 const debouncedFilterQuery = refDebounced(filterQueryText, 300)
 
 type BodyParseError =
@@ -570,10 +572,14 @@ const outlinePath = computed(() =>
   )
 )
 
-const toggleFilterState = () => {
-  filterQueryText.value = ""
-  toggleFilter.value = !toggleFilter.value
-}
+// Focus only on an explicit toggle, not when restoring a filter after a resend.
+watch(
+  filterVisible,
+  (visible) => {
+    if (visible) filterInput.value?.focus()
+  },
+  { flush: "post" }
+)
 
 defineActionHandler("response.file.download", () => downloadResponse())
 defineActionHandler("response.copy", () => copyResponse())

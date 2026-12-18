@@ -131,6 +131,7 @@ _Customized themes are synced with your cloud/local session._
 - Download the response as a file
 - View response headers
 - View raw and preview HTML, image, JSON, and XML responses
+- Filter JSON responses with jq. The filter stays active when you resend the request in the same tab. Close the filter to clear it.
 
 ⏰ **History:** Request entries are synced with your cloud/local session storage.
 

@@ -27,6 +27,7 @@ import { useVModel } from "@vueuse/core"
 import { computed, ref } from "vue"
 import { HoppRequestDocument } from "~/helpers/tab/document"
 import { useResponseBody } from "@composables/lens-actions"
+import { provideJSONResponseFilter } from "@composables/json-response-filter"
 import { getStatusCodeReasonPhrase } from "~/helpers/utils/statusCodes"
 import {
   HoppRESTRequestResponse,
@@ -55,6 +56,7 @@ const emit = defineEmits<{
 }>()
 
 const doc = useVModel(props, "document", emit)
+provideJSONResponseFilter()
 
 const hasResponse = computed(
   () =>
