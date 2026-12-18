@@ -97,6 +97,8 @@ _Customized themes are synced with your cloud/local session._
 
 🌩 **Socket.IO:** Send and Receive data with the SocketIO server.
 
+For Socket.IO v3 and v4, select **JSON** in the Authorization tab to send a custom `auth` object such as `{"user": "alex", "tenant": 42}` during the handshake.
+
 🦟 **MQTT:** Subscribe and Publish to topics of an MQTT Broker.
 
 🔮 **GraphQL:** GraphQL is a query language for APIs and a runtime for fulfilling those queries with your existing data.

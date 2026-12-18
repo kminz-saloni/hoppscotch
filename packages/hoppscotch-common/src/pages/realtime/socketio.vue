@@ -166,6 +166,18 @@
                         }
                       "
                     />
+                    <HoppSmartItem
+                      v-if="clientVersion !== 'v2'"
+                      label="JSON"
+                      :icon="authType === 'JSON' ? IconCircleDot : IconCircle"
+                      :active="authType === 'JSON'"
+                      @click="
+                        () => {
+                          authType = 'JSON'
+                          hide()
+                        }
+                      "
+                    />
                   </div>
                 </template>
               </tippy>
@@ -236,6 +248,22 @@
                 />
               </div>
             </div>
+          </div>
+          <div v-if="authType === 'JSON'" class="flex flex-col p-4">
+            <p v-if="clientVersion === 'v2'" class="text-secondaryLight">
+              {{ t("socketio.unsupported_auth") }}
+            </p>
+            <label v-else class="flex flex-col space-y-2">
+              <span>{{ t("socketio.auth_json") }}</span>
+              <textarea
+                v-model="authJSON"
+                class="rounded border border-divider bg-primary p-2 font-mono"
+                rows="6"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder='{"user": "alex", "tenant": 42}'
+              />
+            </label>
           </div>
         </HoppSmartTab>
       </HoppSmartTabs>
@@ -312,7 +340,8 @@ const log = useStream(SIOLog$, [], setSIOLog)
 const tippyActions = ref<any | null>(null)
 const authTippyActions = ref<any | null>(null)
 const isUrlValid = ref(true)
-const authType = ref<"None" | "Bearer">("None")
+const authType = ref<"None" | "Bearer" | "JSON">("None")
+const authJSON = ref("")
 const bearerToken = ref("")
 const authActive = ref(true)
 
@@ -331,6 +360,10 @@ const getMessagePayload = (data: SIOMessage): string =>
 
 const getErrorPayload = (error: SIOError): string => {
   switch (error.type) {
+    case "INVALID_AUTH":
+      return t("socketio.invalid_auth").toString()
+    case "UNSUPPORTED_AUTH":
+      return t("socketio.unsupported_auth").toString()
     case "CONNECTION":
       return t("state.connection_error").toString()
     case "RECONNECT_ERROR":
@@ -434,12 +467,11 @@ const toggleConnection = () => {
       url: url.value,
       path: path.value || "/socket.io",
       clientVersion: clientVersion.value,
-      auth: authActive.value
-        ? {
-            type: authType.value,
-            token: bearerToken.value,
-          }
-        : undefined,
+      auth: !authActive.value
+        ? undefined
+        : authType.value === "JSON"
+          ? { type: "JSON", value: authJSON.value }
+          : { type: authType.value, token: bearerToken.value },
     })
   }
   // Otherwise, it's disconnecting.
@@ -455,6 +487,7 @@ const clearLogEntries = () => {
   log.value = []
 }
 const clearContent = () => {
-  // TODO: Implementation ?
+  if (authType.value === "JSON") authJSON.value = ""
+  if (authType.value === "Bearer") bearerToken.value = ""
 }
 </script>

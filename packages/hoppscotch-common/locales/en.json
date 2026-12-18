@@ -1576,11 +1576,14 @@
     "password": "Show Password"
   },
   "socketio": {
+    "auth_json": "Authentication object (JSON)",
     "communication": "Communication",
     "connection_not_authorized": "This SocketIO connection does not use any authentication.",
     "event_name": "Event/Topic Name",
     "events": "Events",
+    "invalid_auth": "Enter a valid JSON object for Socket.IO authentication.",
     "log": "Log",
+    "unsupported_auth": "JSON authentication requires Socket.IO v3 or v4.",
     "url": "URL"
   },
   "spotlight": {

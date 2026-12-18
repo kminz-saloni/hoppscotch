@@ -9,7 +9,10 @@ export const SOCKET_CLIENTS = {
   v4: SIOClientV4,
 } as const
 
-type SIOAuth = { type: "None" } | { type: "Bearer"; token: string }
+type SIOAuth =
+  | { type: "None" }
+  | { type: "Bearer"; token: string }
+  | { type: "JSON"; value: string }
 
 export type ConnectionOption = {
   url: string
@@ -23,7 +26,12 @@ export type SIOMessage = {
   value: unknown
 }
 
-type SIOErrorType = "CONNECTION" | "RECONNECT_ERROR" | "UNKNOWN"
+type SIOErrorType =
+  | "CONNECTION"
+  | "RECONNECT_ERROR"
+  | "INVALID_AUTH"
+  | "UNSUPPORTED_AUTH"
+  | "UNKNOWN"
 export type SIOError = {
   type: SIOErrorType
   value: unknown
@@ -53,6 +61,23 @@ export class SIOConnection {
   }
 
   connect({ url, path, clientVersion, auth }: ConnectionOption) {
+    let authData: Record<string, unknown> | undefined
+    if (auth?.type === "Bearer") {
+      authData = { token: auth.token }
+    } else if (auth?.type === "JSON") {
+      if (clientVersion === "v2")
+        return this.handleError(null, "UNSUPPORTED_AUTH")
+
+      try {
+        authData = JSON.parse(auth.value)
+      } catch {
+        // Parse errors may include part of the credentials.
+        return this.handleError(null, "INVALID_AUTH")
+      }
+      if (!authData || typeof authData !== "object" || Array.isArray(authData))
+        return this.handleError(null, "INVALID_AUTH")
+    }
+
     this.connectionState$.next("CONNECTING")
     this.addEvent({
       time: Date.now(),
@@ -61,16 +86,7 @@ export class SIOConnection {
     try {
       this.socket = new SOCKET_CLIENTS[clientVersion]()
 
-      if (auth?.type === "Bearer") {
-        this.socket.connect(url, {
-          path,
-          auth: {
-            token: auth.token,
-          },
-        })
-      } else {
-        this.socket.connect(url, { path })
-      }
+      this.socket.connect(url, authData ? { path, auth: authData } : { path })
 
       this.socket.on("connect", () => {
         this.connectionState$.next("CONNECTED")

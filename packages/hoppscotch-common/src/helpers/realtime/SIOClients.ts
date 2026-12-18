@@ -5,9 +5,7 @@ import { io as ClientV3, Socket as SocketV3 } from "socket.io-client-v3"
 
 type Options = {
   path: string
-  auth?: {
-    token: string | undefined
-  }
+  auth?: Record<string, unknown>
 }
 
 type PossibleEvent =
