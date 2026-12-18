@@ -48,8 +48,8 @@
       <div class="border-b border-dividerLight">
         <div class="flex flex-col divide-y divide-dividerLight">
           <RealtimeLogEntry
-            v-for="(entry, index) in log"
-            :key="`entry-${index}`"
+            v-for="entry in log"
+            :key="entryKey(entry)"
             :entry="entry"
           />
         </div>
@@ -89,6 +89,17 @@ const emit = defineEmits<{
 }>()
 
 const t = useI18n()
+
+// Keep expanded rows attached to their messages as older entries roll off.
+const entryKeys = new WeakMap<LogEntryData, symbol>()
+const entryKey = (entry: LogEntryData) => {
+  let key = entryKeys.get(entry)
+  if (!key) {
+    key = Symbol()
+    entryKeys.set(entry, key)
+  }
+  return key
+}
 
 const logs = ref<HTMLElement>()
 

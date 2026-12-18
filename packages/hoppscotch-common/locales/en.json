@@ -1377,6 +1377,8 @@
     "proxy_url_invalid": "Proxy URL must start with http(s):// and contain no spaces",
     "proxy_use_toggle": "Use the proxy middleware to send requests",
     "read_the": "Read the",
+    "realtime_log_limit": "Realtime Log Limit",
+    "realtime_log_limit_description": "Choose how many recent entries to keep in each realtime log. Changes apply when the next entry arrives.",
     "register_agent": "Register Agent",
     "reset_default": "Use Default Proxy",
     "short_codes": "Short codes",

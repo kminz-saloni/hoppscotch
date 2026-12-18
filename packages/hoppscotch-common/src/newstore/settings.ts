@@ -21,6 +21,14 @@ export const HoppAccentColors = [
   "pink",
 ] as const
 
+export const RealtimeLogLimits = [100, 500, 1000, 5000] as const
+
+export const DEFAULT_REALTIME_LOG_LIMIT = 1000
+
+export const normalizeRealtimeLogLimit = (value: unknown) =>
+  RealtimeLogLimits.find((limit) => limit === value) ??
+  DEFAULT_REALTIME_LOG_LIMIT
+
 export const EncodeModes = ["enable", "disable", "auto"] as const
 
 export type EncodeMode = (typeof EncodeModes)[number]
@@ -65,6 +73,7 @@ export type SettingsDef = {
   }
   THEME_COLOR: HoppAccentColor
   BG_COLOR: HoppBgColor
+  REALTIME_LOG_LIMIT: (typeof RealtimeLogLimits)[number]
   ENCODE_MODE: EncodeMode
   TELEMETRY_ENABLED: boolean
   EXPAND_NAVIGATION: boolean
@@ -130,6 +139,7 @@ export const getDefaultSettings = (): SettingsDef => {
     },
     THEME_COLOR: "indigo",
     BG_COLOR: "system",
+    REALTIME_LOG_LIMIT: DEFAULT_REALTIME_LOG_LIMIT,
     ENCODE_MODE: "enable",
     TELEMETRY_ENABLED: true,
     EXPAND_NAVIGATION: false,

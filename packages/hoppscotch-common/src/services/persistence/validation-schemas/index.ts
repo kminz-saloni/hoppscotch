@@ -14,7 +14,11 @@ import {
 } from "@hoppscotch/data"
 import { entityReference } from "verzod"
 import { z } from "zod"
-import { HoppAccentColors, HoppBgColors } from "~/newstore/settings"
+import {
+  HoppAccentColors,
+  HoppBgColors,
+  normalizeRealtimeLogLimit,
+} from "~/newstore/settings"
 
 const ThemeColorSchema = z.enum([
   "green",
@@ -47,6 +51,7 @@ const SettingsDefSchema = z.object({
   }),
   THEME_COLOR: ThemeColorSchema,
   BG_COLOR: BgColorSchema,
+  REALTIME_LOG_LIMIT: z.unknown().transform(normalizeRealtimeLogLimit),
   ENCODE_MODE: EncodeMode.catch("enable"),
   TELEMETRY_ENABLED: z.boolean(),
   EXPAND_NAVIGATION: z.boolean(),

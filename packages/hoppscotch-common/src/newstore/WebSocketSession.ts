@@ -1,4 +1,5 @@
 import { pluck, distinctUntilChanged } from "rxjs/operators"
+import { appendRealtimeLog } from "./realtimeLog"
 import DispatchingStore, { defineDispatchers } from "./DispatchingStore"
 import {
   HoppRealtimeLog,
@@ -110,7 +111,7 @@ const dispatchers = defineDispatchers({
   },
   addLogLine(curr: HoppWSSession, { line }: { line: HoppRealtimeLogLine }) {
     return {
-      log: [...curr.log, line],
+      log: appendRealtimeLog(curr.log, line),
     }
   },
 })

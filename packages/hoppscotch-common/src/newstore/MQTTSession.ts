@@ -1,4 +1,5 @@
 import { distinctUntilChanged, pluck } from "rxjs/operators"
+import { appendRealtimeLog } from "./realtimeLog"
 import DispatchingStore, { defineDispatchers } from "./DispatchingStore"
 import { MQTTConnection } from "~/helpers/realtime/MQTTConnection"
 import {
@@ -11,7 +12,7 @@ type MQTTTab = {
   name: string
   color: string
   removable: boolean
-  logs: HoppRealtimeLog[]
+  logs: HoppRealtimeLog
 }
 
 type HoppMQTTRequest = {
@@ -92,7 +93,7 @@ const dispatchers = defineDispatchers({
   },
   addLogLine(curr: HoppMQTTSession, { line }: { line: HoppRealtimeLogLine }) {
     return {
-      log: [...curr.log, line],
+      log: appendRealtimeLog(curr.log, line),
     }
   },
   setTabs(_: HoppMQTTSession, { tabs }: { tabs: MQTTTab[] }) {
@@ -112,7 +113,7 @@ const dispatchers = defineDispatchers({
   },
   setCurrentTabLog(
     _: HoppMQTTSession,
-    { log, tabId }: { log: HoppRealtimeLog[]; tabId: string }
+    { log, tabId }: { log: HoppRealtimeLog; tabId: string }
   ) {
     const newTabs = _.tabs.map((tab) => {
       if (tab.id === tabId) tab.logs = log
@@ -125,12 +126,13 @@ const dispatchers = defineDispatchers({
   },
   addCurrentTabLogLine(
     _: HoppMQTTSession,
-    { line, tabId }: { tabId: string; line: HoppRealtimeLog }
+    { line, tabId }: { tabId: string; line: HoppRealtimeLogLine }
   ) {
-    const newTabs = _.tabs.map((tab) => {
-      if (tab.id === tabId) tab.logs = [...tab.logs, line]
-      return tab
-    })
+    const newTabs = _.tabs.map((tab) =>
+      tab.id === tabId
+        ? { ...tab, logs: appendRealtimeLog(tab.logs, line) }
+        : tab
+    )
 
     return {
       tabs: newTabs,

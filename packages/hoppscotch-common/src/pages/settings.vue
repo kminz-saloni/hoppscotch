@@ -34,6 +34,29 @@
 
           <section>
             <h4 class="font-semibold text-secondaryDark">
+              {{ t("settings.realtime_log_limit") }}
+            </h4>
+            <div class="my-1 text-secondaryLight">
+              {{ t("settings.realtime_log_limit_description") }}
+            </div>
+            <div
+              class="mt-4 flex flex-wrap gap-4"
+              role="radiogroup"
+              :aria-label="t('settings.realtime_log_limit')"
+            >
+              <HoppSmartRadio
+                v-for="limit in RealtimeLogLimits"
+                :key="limit"
+                :value="String(limit)"
+                :label="String(limit)"
+                :selected="limit === REALTIME_LOG_LIMIT"
+                @change="REALTIME_LOG_LIMIT = limit"
+              />
+            </div>
+          </section>
+
+          <section>
+            <h4 class="font-semibold text-secondaryDark">
               {{ t("settings.experiments") }}
             </h4>
             <div class="my-1 text-secondaryLight">
@@ -285,7 +308,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from "vue"
-import { toggleSetting } from "~/newstore/settings"
+import { RealtimeLogLimits, toggleSetting } from "~/newstore/settings"
 import { useSetting } from "@composables/settings"
 import { useI18n } from "@composables/i18n"
 import { useColorMode } from "@composables/theming"
@@ -326,6 +349,7 @@ const kernelInterceptorsWithSettings = computed(() =>
   )
 )
 
+const REALTIME_LOG_LIMIT = useSetting("REALTIME_LOG_LIMIT")
 const ACCENT_COLOR = useSetting("THEME_COLOR")
 const TELEMETRY_ENABLED = useSetting("TELEMETRY_ENABLED")
 const EXPAND_NAVIGATION = useSetting("EXPAND_NAVIGATION")

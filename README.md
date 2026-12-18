@@ -99,6 +99,8 @@ _Customized themes are synced with your cloud/local session._
 
 🦟 **MQTT:** Subscribe and Publish to topics of an MQTT Broker.
 
+Each WebSocket, Server-Sent Events, Socket.IO and MQTT log keeps the latest 1,000 entries by default. Choose a limit under **Settings → General → Realtime Log Limit**. The limit applies to each log, including each MQTT topic tab, when the next entry arrives.
+
 🔮 **GraphQL:** GraphQL is a query language for APIs and a runtime for fulfilling those queries with your existing data.
 
 - Set endpoint and get schema

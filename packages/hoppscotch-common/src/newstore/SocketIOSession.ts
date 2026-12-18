@@ -2,6 +2,7 @@ import { pluck, distinctUntilChanged } from "rxjs/operators"
 import { Socket as SocketV2 } from "socket.io-client-v2"
 import { Socket as SocketV3 } from "socket.io-client-v3"
 import { Socket as SocketV4 } from "socket.io-client-v4"
+import { appendRealtimeLog } from "./realtimeLog"
 import DispatchingStore, { defineDispatchers } from "./DispatchingStore"
 import {
   HoppRealtimeLog,
@@ -84,7 +85,7 @@ const dispatchers = defineDispatchers({
   },
   addLogLine(curr: HoppSIOSession, { line }: { line: HoppRealtimeLogLine }) {
     return {
-      log: [...curr.log, line],
+      log: appendRealtimeLog(curr.log, line),
     }
   },
 })
