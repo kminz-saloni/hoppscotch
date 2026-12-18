@@ -95,7 +95,7 @@ _Customized themes are synced with your cloud/local session._
 
 📡 **Server-Sent Events:** Receive a stream of updates from a server over an HTTP connection without resorting to polling.
 
-🌩 **Socket.IO:** Send and Receive data with the SocketIO server.
+🌩 **Socket.IO:** Send and receive data with a Socket.IO server. Before connecting, use the Transport tab to choose WebSocket only, HTTP long-polling only, or the client default.
 
 🦟 **MQTT:** Subscribe and Publish to topics of an MQTT Broker.
 

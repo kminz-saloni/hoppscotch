@@ -5,6 +5,7 @@ import { io as ClientV3, Socket as SocketV3 } from "socket.io-client-v3"
 
 type Options = {
   path: string
+  transports?: ("websocket" | "polling")[]
   auth?: {
     token: string | undefined
   }

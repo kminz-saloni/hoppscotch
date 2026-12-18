@@ -1581,6 +1581,10 @@
     "event_name": "Event/Topic Name",
     "events": "Events",
     "log": "Log",
+    "transport": "Transport",
+    "transport_auto": "Automatic (client default)",
+    "transport_polling": "HTTP long-polling only",
+    "transport_websocket": "WebSocket only",
     "url": "URL"
   },
   "spotlight": {

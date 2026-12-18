@@ -15,6 +15,7 @@ export type ConnectionOption = {
   url: string
   path: string
   clientVersion: SIOClientVersion
+  transport?: "auto" | "websocket" | "polling"
   auth: SIOAuth | undefined
 }
 
@@ -52,7 +53,13 @@ export class SIOConnection {
     this.event$.next(event)
   }
 
-  connect({ url, path, clientVersion, auth }: ConnectionOption) {
+  connect({
+    url,
+    path,
+    clientVersion,
+    transport = "auto",
+    auth,
+  }: ConnectionOption) {
     this.connectionState$.next("CONNECTING")
     this.addEvent({
       time: Date.now(),
@@ -61,16 +68,11 @@ export class SIOConnection {
     try {
       this.socket = new SOCKET_CLIENTS[clientVersion]()
 
-      if (auth?.type === "Bearer") {
-        this.socket.connect(url, {
-          path,
-          auth: {
-            token: auth.token,
-          },
-        })
-      } else {
-        this.socket.connect(url, { path })
-      }
+      this.socket.connect(url, {
+        path,
+        ...(transport !== "auto" && { transports: [transport] }),
+        ...(auth?.type === "Bearer" && { auth: { token: auth.token } }),
+      })
 
       this.socket.on("connect", () => {
         this.connectionState$.next("CONNECTED")

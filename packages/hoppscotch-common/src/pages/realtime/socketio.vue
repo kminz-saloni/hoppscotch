@@ -238,6 +238,28 @@
             </div>
           </div>
         </HoppSmartTab>
+        <HoppSmartTab id="transport" :label="t('socketio.transport')">
+          <fieldset
+            class="flex flex-col gap-3 p-4 disabled:opacity-50"
+            :disabled="connectionState !== 'DISCONNECTED'"
+          >
+            <legend class="sr-only">{{ t("socketio.transport") }}</legend>
+            <label
+              v-for="option in transports"
+              :key="option"
+              class="flex items-center space-x-2"
+            >
+              <input
+                v-model="transport"
+                type="radio"
+                name="socketio-transport"
+                :value="option"
+                class="accent-accent"
+              />
+              <span>{{ t(`socketio.transport_${option}`) }}</span>
+            </label>
+          </fieldset>
+        </HoppSmartTab>
       </HoppSmartTabs>
     </template>
     <template #secondary>
@@ -294,9 +316,11 @@ const colorMode = useColorMode()
 const toast = useToast()
 const { subscribeToStream } = useStreamSubscriber()
 
-type SIOTab = "communication" | "protocols"
+type SIOTab = "communication" | "protocols" | "transport"
 const selectedTab = ref<SIOTab>("communication")
 
+const transports = ["auto", "websocket", "polling"] as const
+const transport = ref<(typeof transports)[number]>("auto")
 const SIOVersions = Object.keys(SOCKET_CLIENTS)
 const url = useStream(SIOEndpoint$, "", setSIOEndpoint)
 const clientVersion = useStream(SIOVersion$, "v4", setSIOVersion)
@@ -434,6 +458,7 @@ const toggleConnection = () => {
       url: url.value,
       path: path.value || "/socket.io",
       clientVersion: clientVersion.value,
+      transport: transport.value,
       auth: authActive.value
         ? {
             type: authType.value,
