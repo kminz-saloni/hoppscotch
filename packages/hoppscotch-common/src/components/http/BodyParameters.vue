@@ -248,7 +248,7 @@ import IconCircle from "~icons/lucide/circle"
 import IconTrash from "~icons/lucide/trash"
 import IconBulkEdit from "~icons/lucide/edit"
 import IconWrapText from "~icons/lucide/wrap-text"
-import { reactive, ref, watch, computed } from "vue"
+import { markRaw, reactive, ref, watch, computed } from "vue"
 import { flow, pipe } from "fp-ts/function"
 import * as O from "fp-ts/Option"
 import * as A from "fp-ts/Array"
@@ -256,6 +256,7 @@ import {
   FormDataKeyValue,
   HoppRESTReqBody,
   parseRawKeyValueEntriesE,
+  rawKeyValueEntriesToString,
 } from "@hoppscotch/data"
 import { isEqual, clone } from "lodash-es"
 import draggable from "vuedraggable-es"
@@ -269,6 +270,7 @@ import { useCodemirror } from "~/composables/codemirror"
 import { useNestedSetting } from "~/composables/settings"
 import { toggleNestedSetting } from "~/newstore/settings"
 import * as E from "fp-ts/Either"
+import { multipartPaste } from "~/helpers/editor/extensions/multipartPaste"
 import linter from "~/helpers/editor/linting/rawKeyValue"
 import { isDragDropAllowed, DragDropEvent } from "~/helpers/dragDropValidation"
 
@@ -487,16 +489,12 @@ const deleteBodyParam = (index: number) => {
 const convertWorkingParamsToBulkEditContent = (
   params: WorkingFormDataKeyValue[]
 ) => {
-  return (
-    params
-      .filter((param) => param.entry.key !== "")
-      // filter out file params
-      .filter((param) => !param.entry.isFile)
-      .map(
-        (param) =>
-          `${!param.entry.active ? "#" : ""}${param.entry.key}: ${param.entry.value}`
-      )
-      .join("\n")
+  return rawKeyValueEntriesToString(
+    params.flatMap(({ entry }) =>
+      entry.isFile || entry.key === ""
+        ? []
+        : [{ key: entry.key, value: entry.value, active: entry.active }]
+    )
   )
 }
 
@@ -561,6 +559,7 @@ useCodemirror(
       placeholder: t("state.bulk_mode_placeholder").toString(),
       lineWrapping: wrapLines,
     },
+    additionalExts: [markRaw(multipartPaste)],
     linter,
     completer: null,
     environmentHighlights: true,

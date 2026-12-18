@@ -230,6 +230,7 @@ Help us to translate Hoppscotch. Please read [`TRANSLATIONS`](TRANSLATIONS.md) f
 - Entries are separated by newline
 - Keys and values are separated by `:`
 - Prepend `#` to any row you want to add but keep disabled
+- In multipart/form-data bulk edit, paste URL-encoded fields such as `name=Ada+Lovelace&tag=one&tag=two` on an empty line to create one row per field.
 
 🎛️ **Admin dashboard:** Manage your team and invite members.
 
