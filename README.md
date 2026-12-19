@@ -131,6 +131,7 @@ _Customized themes are synced with your cloud/local session._
 - Download the response as a file
 - View response headers
 - View raw and preview HTML, image, JSON, and XML responses
+- Choose **Python (TypedDict)** in the data schema menu to preserve JSON keys such as `sort-name`. Optional keys use `NotRequired` from Python 3.11+.
 
 ⏰ **History:** Request entries are synced with your cloud/local session storage.
 

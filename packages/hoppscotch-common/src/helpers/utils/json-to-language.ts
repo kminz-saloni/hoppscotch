@@ -4,12 +4,15 @@ import {
   jsonInputForTargetLanguage,
 } from "quicktype-core"
 import { InterfaceLanguage } from "./interfaceLanguages"
+import { PythonTypedDictTarget } from "./python-typed-dict"
 
 async function jsonToLanguage(
   targetLanguage: InterfaceLanguage,
   jsonString: string
 ) {
-  const jsonInput = jsonInputForTargetLanguage(targetLanguage)
+  const isTypedDict = targetLanguage === "python-typed-dict"
+  const lang = isTypedDict ? new PythonTypedDictTarget() : targetLanguage
+  const jsonInput = jsonInputForTargetLanguage(lang)
 
   await jsonInput.addSource({
     name: "JSONSchema",
@@ -21,7 +24,8 @@ async function jsonToLanguage(
 
   return await quicktype({
     inputData,
-    lang: targetLanguage,
+    lang,
+    ...(isTypedDict && { inferEnums: false, inferMaps: false }),
     rendererOptions: {
       "just-types": true,
     },

@@ -15,6 +15,7 @@ export const interfaceLanguages = {
   PHP: "php",
   Pike: "pike",
   Python: "python",
+  "Python (TypedDict)": "python-typed-dict",
   Ruby: "ruby",
   Rust: "rust",
   Scala3: "scala3",
