@@ -271,12 +271,13 @@ import * as LJSON from "lossless-json"
 import * as O from "fp-ts/Option"
 import * as E from "fp-ts/Either"
 import { pipe } from "fp-ts/function"
-import { computed, ref, reactive } from "vue"
+import { computed, markRaw, ref, reactive } from "vue"
 import { computedAsync, refDebounced } from "@vueuse/core"
 import { useCodemirror } from "@composables/codemirror"
 import { HoppRESTResponse } from "~/helpers/types/HoppRESTResponse"
 import jsonParse, { JSONObjectMember, JSONValue } from "~/helpers/jsonParse"
 import { getJSONOutlineAtPos } from "~/helpers/newOutline"
+import { jsonResponseFolding } from "~/helpers/editor/extensions/jsonResponseFolding"
 import {
   convertIndexToLineCh,
   convertLineChToIndex,
@@ -541,6 +542,9 @@ const { cursor } = useCodemirror(
     linter: null,
     completer: null,
     environmentHighlights: true,
+    additionalExts: props.isEditable
+      ? []
+      : [markRaw(jsonResponseFolding(() => ast.value))],
     onChange: (update: string) => {
       emit("update:response", {
         ...props.response,
